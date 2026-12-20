@@ -1279,19 +1279,27 @@ AC.Skin = (function () {
       const len = Math.hypot(ux, uy) || 1;
       const ax = ux / len, ay = uy / len;
       const px = -ay, py = ax;
-      const L = SIZE * 0.30, head = SIZE * 0.13, shaft = SIZE * 0.055;
-      g.lineWidth = style === 'line' ? shaft * 0.7 : shaft;
-      g.lineCap = 'round';
+      // Slim maze-like arrow: a hollow rectangular shaft and a crisp filled
+      // head, matching the reference image while staying legible on each face.
+      const L = SIZE * 0.36, head = SIZE * 0.12, half = SIZE * 0.025;
+      const tailX = c - ax * L, tailY = c - ay * L;
+      const baseX = c + ax * L * 0.52, baseY = c + ay * L * 0.52;
+      const tipX = c + ax * L * 1.12, tipY = c + ay * L * 1.12;
+      g.lineWidth = Math.max(2, SIZE * 0.025);
+      g.lineJoin = 'round';
       g.beginPath();
-      g.moveTo(c - ax * L, c - ay * L);
-      g.lineTo(c + ax * L * 0.15, c + ay * L * 0.15);
+      g.moveTo(tailX + px * half, tailY + py * half);
+      g.lineTo(baseX + px * half, baseY + py * half);
+      g.lineTo(baseX - px * half, baseY - py * half);
+      g.lineTo(tailX - px * half, tailY - py * half);
+      g.closePath();
       g.stroke();
       g.beginPath();
-      g.moveTo(c + ax * L * 1.15, c + ay * L * 1.15);
-      g.lineTo(c + ax * L * 0.1 + px * head, c + ay * L * 0.1 + py * head);
-      g.lineTo(c + ax * L * 0.1 - px * head, c + ay * L * 0.1 - py * head);
+      g.moveTo(tipX, tipY);
+      g.lineTo(baseX - ax * SIZE * 0.12 + px * head, baseY - ay * SIZE * 0.12 + py * head);
+      g.lineTo(baseX - ax * SIZE * 0.12 - px * head, baseY - ay * SIZE * 0.12 - py * head);
       g.closePath();
-      if (style === 'line') { g.lineWidth = 2; g.stroke(); } else { g.fill(); }
+      g.fill();
     }
     g.restore();
   }
